@@ -6,7 +6,15 @@
 {{- else -}}
 {{- $pages = $pctx.Pages -}}
 {{- end -}}
-{{- $pages := where $pages "Params.hidden" "!=" true -}}
+{{- $rss_pages := slice -}}
+{{- range $p := $pages -}}
+    {{- $hidden := default false (index $p.Params "hidden") -}}
+    {{- $rss := default true (index $p.Parent.Params "rss") -}}
+    {{- if and (not $hidden) $rss -}}
+        {{- $rss_pages = $rss_pages | append $p -}}
+    {{- end -}}
+{{- end -}}
+{{- $pages = $rss_pages -}}
 {{- $limit := .Site.Config.Services.RSS.Limit -}}
 {{- if ge $limit 1 -}}
 {{- $pages = $pages | first $limit -}}
